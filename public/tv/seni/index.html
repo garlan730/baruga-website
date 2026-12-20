@@ -284,7 +284,8 @@ footer{position:absolute;left:96px;right:96px;bottom:54px;display:flex;justify-c
   <div class="prog" id="prog"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<!-- The QR library loads in the background, so a slow connection never holds up the slideshow. -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" async onload="window.makeQR&&makeQR()"></script>
 <script>
 // Fit the 1920x1080 stage to whatever resolution the TV browser reports.
 function fit(){var s=document.getElementById('stage');var k=Math.min(innerWidth/1920,innerHeight/1080);s.style.transform='scale('+k+')';s.style.left=((innerWidth-1920*k)/2)+'px';s.style.top=((innerHeight-1080*k)/2)+'px'}
@@ -316,8 +317,9 @@ var team=[
 document.getElementById('team').innerHTML=team.map(function(d,i){return '<div class="doc a pop" style="--d:'+(0.55+i*0.14).toFixed(2)+'s"><img src="/img/doctors/'+d[2]+'.jpg" alt=""><div class="n">'+d[0]+'</div><div class="r">'+d[1]+'</div></div>'}).join('');
 
 // QR code to the booking section of the website.
-try{var q=qrcode(0,'M');q.addData('https://barugamedicalcenter.com/#contact');q.make();document.getElementById('qr').innerHTML=q.createSvgTag({margin:0,scalable:true});
-  [].forEach.call(document.querySelectorAll('#qr path, #qr rect'),function(e){if(e.getAttribute('fill')==='black'||e.getAttribute('fill')==='#000000')e.setAttribute('fill','#2c3008')})}catch(e){}
+function makeQR(){try{var q=qrcode(0,'M');q.addData('https://barugamedicalcenter.com/#contact');q.make();document.getElementById('qr').innerHTML=q.createSvgTag({margin:0,scalable:true});
+  [].forEach.call(document.querySelectorAll('#qr path, #qr rect'),function(e){if(e.getAttribute('fill')==='black'||e.getAttribute('fill')==='#000000')e.setAttribute('fill','#2c3008')})}catch(e){}}
+if(window.qrcode)makeQR();
 
 // Promo badge: shown until the end of the orthodontic promo (same dates as promo.barugamedicalcenter.com).
 var PROMO_END='2026-12-31';
