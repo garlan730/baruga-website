@@ -49,6 +49,10 @@ export function activePromo(now = new Date()) {
 // (admin@barugamedicalcenter.com). Setup: apps-script/README.md. Empty = WhatsApp only.
 export const BOOKING_API_URL = 'https://script.google.com/macros/s/AKfycbzuU4pkHbuLTxBXBD-O1xYy0GHrLlUqdRz8F_9YmXtrwXOl2sp17Rg7dj2yO5QA9c2ASg/exec'
 
+// Adds bookings from the booking site to Booking Pasien in the patient tracker app (its worker/ folder).
+// Empty = off.
+export const TRACKER_BOOKING_URL = 'https://baruga-booking-push.garlan730.workers.dev/website-booking'
+
 export const waLink = (message = '', number = CLINIC.whatsapp) =>
   `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ''}`
 

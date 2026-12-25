@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { WhatsAppIcon } from '../components/WhatsAppFloat.jsx'
 import { DOCTOR_GROUPS, waLink } from '../config.js'
 import { useLang } from '../i18n.jsx'
-import { cleanPhone, daysFromNow, isBookable, isoDate, monthDays, saveToCalendar, slotsFor } from '../schedule.js'
+import { cleanPhone, daysFromNow, isBookable, isoDate, monthDays, saveToCalendar, saveToTracker, slotsFor } from '../schedule.js'
 
 export const NEW_PATIENT_URL = 'https://barugamedicalcenter.com/buat-janji'
 
@@ -222,6 +222,8 @@ export default function BookingPage() {
     // Open WhatsApp first, straight from the click, so popup blockers allow it.
     window.open(url, '_blank', 'noopener')
     saveToCalendar({ service: doctor.service, serviceLabel: calendarLabel(plan, doctor.fullName), name, phone, date: form.date, time: form.time, promo: '' })
+    const chosen = doctor === ANY_DOCTOR ? { doctorKey: '', doctorName: '' } : { doctorKey: doctor.key, doctorName: doctor.fullName }
+    saveToTracker({ name, phone, ...chosen, date: form.date, time: form.time, plan })
     if (saved || remember) storePatient({ name, phone, doctor: form.doctor })
     window.history.pushState(null, '')
     setSentUrl(url)

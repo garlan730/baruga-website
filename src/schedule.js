@@ -1,6 +1,6 @@
-// Bookable days and times, the phone number check, and the copy sent to the clinic calendar. Shared by the main site's
+// Bookable days and times, the phone number check, and the copies sent to the clinic calendars. Shared by the main site's
 // form (components/Booking.jsx) and booking.barugamedicalcenter.com (booking/).
-import { BOOKING_API_URL, SCHEDULE } from './config.js'
+import { BOOKING_API_URL, SCHEDULE, TRACKER_BOOKING_URL } from './config.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 export const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -56,15 +56,21 @@ export function cleanPhone(value) {
   return /^\+?\d{8,15}$/.test(phone) ? phone : ''
 }
 
-// Fire-and-forget copy to the clinic calendar. Apps Script needs a "simple" request
-// (text/plain, no-cors); the script runs even though the response can't be read.
-export function saveToCalendar(booking) {
-  if (!BOOKING_API_URL) return
-  fetch(BOOKING_API_URL, {
+// Fire-and-forget: the patient's WhatsApp message is the real request, so a copy that fails never gets in the way.
+// text/plain keeps it a "simple" request, which both receivers need.
+function sendCopy(url, booking, mode) {
+  if (!url) return
+  fetch(url, {
     method: 'POST',
-    mode: 'no-cors',
+    mode,
     keepalive: true,
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(booking),
   }).catch(() => {})
 }
+
+// The clinic's Google Calendar. Apps Script saves it even though the response can't be read (no-cors).
+export const saveToCalendar = (booking) => sendCopy(BOOKING_API_URL, booking, 'no-cors')
+
+// Booking Pasien in the patient tracker app: { name, phone, doctorKey, doctorName, date, time, plan }.
+export const saveToTracker = (booking) => sendCopy(TRACKER_BOOKING_URL, booking, 'cors')
