@@ -90,9 +90,9 @@ function DateField({ date, onPick, longDate, locale, t }) {
   const open = () => {
     const now = new Date()
     const [year, monthNumber] = date.split('-').map(Number)
-    // Open on the chosen date's month. Otherwise on this month, or the next one when less than a week of open days is left.
+    // Open on the chosen date's month, otherwise on this month (the next one only if no open day is left in it).
     if (date) setMonth((year - now.getFullYear()) * 12 + monthNumber - 1 - now.getMonth())
-    else setMonth(monthDays(0).filter(isBookable).length >= 6 ? 0 : 1)
+    else setMonth(earliest)
     sheet.current.showModal()
   }
 
