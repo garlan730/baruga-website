@@ -456,7 +456,7 @@ function Doctors() {
   const team = dental.flatMap((g) => g.doctors.map((d) => ({ g, d }))).sort((a, b) => rank(a.d.name) - rank(b.d.name))
   const gp = DOCTOR_GROUPS.filter((g) => g.service === 'gp')
   const card = (g, d, i) => (
-    <Reveal key={d.name} className="doctor-card" delay={(i % 4) * 70}>
+    <Reveal key={d.name} className="doctor-card" delay={(i % 5) * 70}>
       <DoctorPhoto doctor={d} />
       <span className="doctor-group">{t(g.title)}</span>
       <h4>{d.name}</h4>
@@ -471,7 +471,7 @@ function Doctors() {
           title={{ id: 'Kenali dokter kami.', en: 'Meet our doctors.' }}
           text={{
             id: 'Tujuh dokter gigi spesialis dari empat bidang — prostodonti, ortodonti, bedah mulut & maksilofasial, dan periodonti — didukung dokter gigi dan dokter umum.',
-            en: 'Seven dental specialists across four fields — prosthodontics, orthodontics, oral & maxillofacial surgery, and periodontics — supported by a general dentist and a general practitioner.',
+            en: 'Seven dental specialists across four fields — prosthodontics, orthodontics, oral & maxillofacial surgery, and periodontics — supported by two general dentists and a general practitioner.',
           }}
         />
         <div className="doctors-grid">{team.map(({ g, d }, i) => card(g, d, i))}</div>

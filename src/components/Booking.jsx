@@ -1,56 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { activePromo, BOOKING_API_URL, CLINIC, HOURS, SCHEDULE, SERVICES, waLink } from '../config.js'
+import { activePromo, CLINIC, HOURS, SERVICES, waLink } from '../config.js'
 import { useLang } from '../i18n.jsx'
+import { isoDate, saveToCalendar, slotsFor, upcomingDays } from '../schedule.js'
 import { Reveal, SectionHead } from './ui.jsx'
 import { WhatsAppIcon } from './WhatsAppFloat.jsx'
-
-const pad = (n) => String(n).padStart(2, '0')
-const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-
-function allSlots() {
-  const out = []
-  for (let m = SCHEDULE.startHour * 60; m < SCHEDULE.endHour * 60; m += SCHEDULE.slotMinutes) {
-    out.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`)
-  }
-  return out
-}
-
-// Slots still bookable on `date`: on today, only those at least 30 minutes away.
-function slotsFor(date, now = new Date()) {
-  const slots = allSlots()
-  if (date !== isoDate(now)) return slots
-  const cutoff = now.getHours() * 60 + now.getMinutes() + 30
-  return slots.filter((s) => {
-    const [h, m] = s.split(':').map(Number)
-    return h * 60 + m >= cutoff
-  })
-}
-
-function upcomingDays(count = 14) {
-  const days = []
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  while (days.length < count) {
-    const open = SCHEDULE.openDays.includes(d.getDay()) && !SCHEDULE.closedDates.includes(isoDate(d))
-    if (open && slotsFor(isoDate(d)).length) days.push(new Date(d))
-    d.setDate(d.getDate() + 1)
-  }
-  return days
-}
-
-// Fire-and-forget copy to the clinic calendar. Apps Script needs a "simple" request
-// (text/plain, no-cors); the script runs even though the response can't be read.
-function saveToCalendar(booking) {
-  if (!BOOKING_API_URL) return
-  fetch(BOOKING_API_URL, {
-    method: 'POST',
-    mode: 'no-cors',
-    keepalive: true,
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(booking),
-  }).catch(() => {})
-}
 
 export function BookingContact() {
   const { t } = useLang()

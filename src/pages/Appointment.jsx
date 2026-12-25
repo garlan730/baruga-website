@@ -10,21 +10,18 @@ const STEPS = [
   [{ id: 'Tunggu konfirmasi', en: 'Wait for confirmation' }, { id: 'Tim kami membalas untuk memastikan jadwal Anda.', en: 'Our team replies to confirm your time.' }],
 ]
 
-// `standalone` is the booking.barugamedicalcenter.com version (src/booking), which has no other pages.
-export default function Appointment({ standalone = false }) {
+export default function Appointment() {
   const { t } = useLang()
   usePageTitle({ id: pageMeta('/buat-janji').title, en: 'Book an Appointment | Baruga Medical Center Makassar' })
 
   return (
     <section className="page-hero appt">
       <div className="container">
-        {!standalone && (
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">{t({ id: 'Beranda', en: 'Home' })}</Link>
-            <span>/</span>
-            {t({ id: 'Buat Janji', en: 'Book an Appointment' })}
-          </nav>
-        )}
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">{t({ id: 'Beranda', en: 'Home' })}</Link>
+          <span>/</span>
+          {t({ id: 'Buat Janji', en: 'Book an Appointment' })}
+        </nav>
         <div className="bk-wrap">
           <div className="bk-intro">
             <h1 className="headline">{t({ id: 'Buat janji kunjungan.', en: 'Book your visit.' })}</h1>

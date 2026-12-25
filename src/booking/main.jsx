@@ -1,52 +1,21 @@
-// booking.barugamedicalcenter.com: the /buat-janji page on its own, with a slim header and footer.
+// booking.barugamedicalcenter.com: check-up booking for existing patients.
 // Built by scripts/build-booking.mjs and published with `npm run deploy:booking`.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import { LangToggle } from '../components/Header.jsx'
-import WhatsAppFloat from '../components/WhatsAppFloat.jsx'
-import { CLINIC } from '../config.js'
-import { LangProvider, useLang } from '../i18n.jsx'
-import Appointment from '../pages/Appointment.jsx'
-import '../styles.css'
+import { LangProvider } from '../i18n.jsx'
+import BookingPage, { NEW_PATIENT_URL } from './BookingPage.jsx'
+import './booking.css'
 
-const MAIN_SITE = 'https://barugamedicalcenter.com'
-
-function BookingSite() {
-  const { t } = useLang()
-  return (
-    <>
-      <header className="header scrolled">
-        <div className="header-inner">
-          <a href={`${MAIN_SITE}/`} className="logo" aria-label="Baruga Medical Center">
-            <img src="/img/logo.png" alt="Baruga Medical Center" />
-          </a>
-          <div className="header-actions">
-            <a href={`${MAIN_SITE}/`} className="nav-link bs-main-link">{t({ id: 'Website utama', en: 'Main website' })}</a>
-            <LangToggle />
-          </div>
-        </div>
-      </header>
-      <main>
-        <Appointment standalone />
-      </main>
-      <footer className="footer bs-footer">
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} {CLINIC.name}</span>
-          <a href={`${MAIN_SITE}/`}>barugamedicalcenter.com</a>
-        </div>
-      </footer>
-      <WhatsAppFloat />
-    </>
+// Links shared before this site became existing-patients-only (?layanan=ortho&promo=1) belong to the main site's form.
+const params = new URLSearchParams(window.location.search)
+if (params.has('layanan') || params.has('promo')) {
+  window.location.replace(NEW_PATIENT_URL + window.location.search)
+} else {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <LangProvider>
+        <BookingPage />
+      </LangProvider>
+    </StrictMode>,
   )
 }
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      <LangProvider>
-        <BookingSite />
-      </LangProvider>
-    </BrowserRouter>
-  </StrictMode>,
-)

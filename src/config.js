@@ -89,7 +89,10 @@ export const DOCTOR_GROUPS = [
   {
     service: 'dentist',
     title: { id: 'Dokter Gigi', en: 'General Dentistry' },
-    doctors: [{ name: 'drg. Andi Arigoh Asjad', photo: '/img/doctors/arigoh.jpg' }],
+    doctors: [
+      { name: 'drg. Andi Arigoh Asjad', photo: '/img/doctors/arigoh.jpg' },
+      { name: 'drg. Andi Akbar Muhrano Sofyan', photo: '/img/doctors/akbar.jpg' },
+    ],
     role: { id: 'Dokter Gigi', en: 'Dentist' },
   },
   {
