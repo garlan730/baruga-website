@@ -1,4 +1,4 @@
-// Bookable days and times, and the copy sent to the clinic calendar. Shared by the main site's
+// Bookable days and times, the phone number check, and the copy sent to the clinic calendar. Shared by the main site's
 // form (components/Booking.jsx) and booking.barugamedicalcenter.com (booking/).
 import { BOOKING_API_URL, SCHEDULE } from './config.js'
 
@@ -48,6 +48,13 @@ export function monthDays(offset) {
 }
 
 export const daysFromNow = (iso) => Math.round((new Date(`${iso}T00:00`) - today()) / 864e5)
+
+// The number as digits (with a leading +), or '' if it isn't one. Numbers copied from WhatsApp come
+// as "+62 812-3456-7890", sometimes with invisible characters, so only the digits are counted.
+export function cleanPhone(value) {
+  const phone = value.replace(/[^\d+]/g, '')
+  return /^\+?\d{8,15}$/.test(phone) ? phone : ''
+}
 
 // Fire-and-forget copy to the clinic calendar. Apps Script needs a "simple" request
 // (text/plain, no-cors); the script runs even though the response can't be read.

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { activePromo, CLINIC, HOURS, SERVICES, waLink } from '../config.js'
 import { useLang } from '../i18n.jsx'
-import { isoDate, saveToCalendar, slotsFor, upcomingDays } from '../schedule.js'
+import { cleanPhone, isoDate, saveToCalendar, slotsFor, upcomingDays } from '../schedule.js'
 import { Reveal, SectionHead } from './ui.jsx'
 import { WhatsAppIcon } from './WhatsAppFloat.jsx'
 
@@ -55,19 +55,25 @@ export function BookingForm({ full = false }) {
   const slots = form.date ? slotsFor(form.date) : []
   const locale = lang === 'id' ? 'id-ID' : 'en-GB'
   const dayLabel = (d) => d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+  const setPhone = (e) => {
+    const bad = e.target.value.trim() && !cleanPhone(e.target.value)
+    e.target.setCustomValidity(bad ? t({ id: 'Isi nomor WhatsApp yang benar, contoh 081234567890.', en: 'Enter a valid WhatsApp number, for example 081234567890.' }) : '')
+    setForm((f) => ({ ...f, phone: e.target.value }))
+  }
   const pickDate = (date) => setForm((f) => ({ ...f, date, time: slotsFor(date).includes(f.time) ? f.time : '' }))
   const svc = SERVICES.find((s) => s.key === form.service)
   const showPromo = promo && (form.service === promo.service || usePromo)
 
   const submit = (e) => {
     e.preventDefault()
-    if (!svc) return
+    const phone = cleanPhone(form.phone)
+    if (!svc || !phone) return
     const date = days.find((d) => isoDate(d) === form.date)
     const lines = [
       t({ id: 'Halo Baruga Medical Center, saya mau buat janji:', en: 'Hello Baruga Medical Center, I would like to book an appointment:' }),
       '',
       `${t({ id: 'Nama', en: 'Name' })}: ${form.name.trim()}`,
-      `${t({ id: 'No. WhatsApp', en: 'WhatsApp' })}: ${form.phone.trim()}`,
+      `${t({ id: 'No. WhatsApp', en: 'WhatsApp' })}: ${phone}`,
       `${t({ id: 'Layanan', en: 'Service' })}: ${t(svc.title)}`,
       `${t({ id: 'Jadwal', en: 'Time' })}: ${dayLabel(date)}, ${form.time} WITA`,
       showPromo && usePromo ? `${t({ id: 'Promo', en: 'Promo' })}: ${t(promo.value)} ${t(promo.title)}` : null,
@@ -80,7 +86,7 @@ export function BookingForm({ full = false }) {
       service: svc.key,
       serviceLabel: svc.title.id,
       name: form.name.trim(),
-      phone: form.phone.trim(),
+      phone,
       date: form.date,
       time: form.time,
       promo: showPromo && usePromo ? `${promo.value.id} ${promo.title.id}` : '',
@@ -189,7 +195,7 @@ export function BookingForm({ full = false }) {
         </label>
         <label>
           {t({ id: 'No. WhatsApp', en: 'WhatsApp number' })}
-          <input required type="tel" inputMode="tel" placeholder="08xx" pattern="[0-9+\s\-]{8,16}" title={t({ id: 'Contoh: 081234567890', en: 'Example: 081234567890' })} value={form.phone} onChange={set('phone')} autoComplete="tel" />
+          <input required type="tel" inputMode="tel" placeholder="08xx" value={form.phone} onChange={setPhone} autoComplete="tel" />
         </label>
       </div>
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { WhatsAppIcon } from '../components/WhatsAppFloat.jsx'
 import { DOCTOR_GROUPS, waLink } from '../config.js'
 import { useLang } from '../i18n.jsx'
-import { daysFromNow, isBookable, isoDate, monthDays, saveToCalendar, slotsFor } from '../schedule.js'
+import { cleanPhone, daysFromNow, isBookable, isoDate, monthDays, saveToCalendar, slotsFor } from '../schedule.js'
 
 export const NEW_PATIENT_URL = 'https://barugamedicalcenter.com/buat-janji'
 
@@ -187,14 +187,14 @@ export default function BookingPage() {
     if (!isBookable(new Date(`${form.date}T00:00`))) return { field: 'when', text: { id: 'Tanggal ini sudah lewat. Pilih tanggal lain.', en: 'This date has passed. Choose another one.' } }
     if (!slots.includes(form.time)) return { field: 'time', text: { id: 'Pilih jam dulu.', en: 'Choose a time first.' } }
     if (!name) return { field: 'name', text: { id: 'Isi nama pasien dulu.', en: 'Enter the patient’s name.' } }
-    if (!/^\+?\d{8,15}$/.test(phone)) return { field: 'phone', text: { id: 'Isi nomor WhatsApp yang benar, contoh 081234567890.', en: 'Enter a valid WhatsApp number, for example 081234567890.' } }
+    if (!phone) return { field: 'phone', text: { id: 'Isi nomor WhatsApp yang benar, contoh 081234567890.', en: 'Enter a valid WhatsApp number, for example 081234567890.' } }
     return null
   }
 
   const submit = (e) => {
     e.preventDefault()
     const name = form.name.trim()
-    const phone = form.phone.replace(/[\s().-]/g, '') // numbers copied from WhatsApp come as +62 812-3456-7890
+    const phone = cleanPhone(form.phone)
     const problem = firstProblem(name, phone)
     if (problem) return setError(problem)
     const url = waLink(
