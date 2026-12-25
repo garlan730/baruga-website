@@ -5,6 +5,7 @@ import Footer from './components/Footer.jsx'
 import WhatsAppFloat from './components/WhatsAppFloat.jsx'
 import Home from './pages/Home.jsx'
 import Vaccine from './pages/Vaccine.jsx'
+import Appointment from './pages/Appointment.jsx'
 
 // Scroll to #hash targets after navigation, or to the top on a new page.
 function ScrollManager() {
@@ -31,6 +32,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/vaksin-umroh" element={<Vaccine />} />
+          <Route path="/buat-janji" element={<Appointment />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

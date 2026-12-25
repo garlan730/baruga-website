@@ -159,7 +159,7 @@ export default function Vaccine() {
               })}
             </p>
             <div className="hero-buttons">
-              <Link to="/?layanan=vaccine#contact" className="btn btn-primary">{t({ id: 'Buat Janji Vaksin', en: 'Book a Vaccine Visit' })}</Link>
+              <Link to="/buat-janji?layanan=vaccine" className="btn btn-primary">{t({ id: 'Buat Janji Vaksin', en: 'Book a Vaccine Visit' })}</Link>
               <a className="btn btn-secondary" href={waLink(waMessage)} target="_blank" rel="noreferrer">
                 <WhatsAppIcon size={18} /> {t({ id: 'Tanya via WhatsApp', en: 'Ask on WhatsApp' })}
               </a>
@@ -302,7 +302,7 @@ export default function Vaccine() {
             {t({ id: 'Untuk perorangan maupun rombongan, hubungi kami untuk jadwal dan info biaya.', en: 'Individuals or groups — message us for schedules and pricing.' })}
           </p>
           <div className="cta-buttons">
-            <Link to="/?layanan=vaccine#contact" className="btn btn-light">{t({ id: 'Buat Janji Vaksin', en: 'Book a Vaccine Visit' })}</Link>
+            <Link to="/buat-janji?layanan=vaccine" className="btn btn-light">{t({ id: 'Buat Janji Vaksin', en: 'Book a Vaccine Visit' })}</Link>
             <a className="btn btn-outline-light" href={waLink(waMessage)} target="_blank" rel="noreferrer">
               <WhatsAppIcon size={18} /> {t({ id: 'Tanya via WhatsApp', en: 'Ask on WhatsApp' })}
             </a>

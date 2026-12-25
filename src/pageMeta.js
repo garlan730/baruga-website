@@ -12,6 +12,12 @@ export const PAGES = [
     description:
       'Vaksin meningitis & polio untuk jamaah Umroh dan Haji di Makassar, lengkap dengan ICV (buku kuning) dalam sekali datang. Melayani perorangan & rombongan travel.',
   },
+  {
+    path: '/buat-janji',
+    title: 'Buat Janji Dokter Gigi & Vaksin Makassar | Baruga Medical Center',
+    description:
+      'Buat janji online di Baruga Medical Center, Antang, Makassar: behel, gigi palsu, perawatan gigi umum, dokter umum, dan vaksin Umroh. Pilih jadwal, konfirmasi lewat WhatsApp.',
+  },
 ]
 
 export const pageMeta = (path) => PAGES.find((p) => p.path === path)

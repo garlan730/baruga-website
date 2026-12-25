@@ -118,5 +118,11 @@ export const SERVICES = [
   { key: 'gp', group: 'gp', title: { id: 'Dokter Umum', en: 'General Practitioner' }, hint: { id: 'Konsultasi & surat sehat', en: 'Check-ups & certificates' } },
 ]
 
+// National holidays 2027 (SKB 3 Menteri, setneg.go.id), without those on a Sunday. Add the new
+// list every year, plus any other day the clinic closes (cuti bersama is not included).
+const CLOSED_DATES = [
+  '2027-01-01', '2027-01-05', '2027-02-06', '2027-03-08', '2027-03-10', '2027-03-11', '2027-03-26', '2027-05-01',
+  '2027-05-06', '2027-05-17', '2027-05-20', '2027-06-01', '2027-08-17', '2027-12-25',
+]
 // Bookable times, Monday–Saturday (getDay 1–6), 30-minute slots from 17:00 until 21:30.
-export const SCHEDULE = { openDays: [1, 2, 3, 4, 5, 6], startHour: 17, endHour: 22, slotMinutes: 30 }
+export const SCHEDULE = { openDays: [1, 2, 3, 4, 5, 6], startHour: 17, endHour: 22, slotMinutes: 30, closedDates: CLOSED_DATES }

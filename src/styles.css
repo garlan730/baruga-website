@@ -449,6 +449,46 @@ button { font: inherit; }
   .bk-contact { grid-template-columns: 1fr; gap: 16px; }
 }
 
+/* Appointment page (/buat-janji) */
+.appt { padding-top: 130px; min-height: 100vh; }
+.appt-steps { list-style: none; display: grid; gap: 18px; margin: 34px 0; padding: 28px 0; border-top: 1px solid var(--beige); border-bottom: 1px solid var(--beige); }
+.appt-steps li { display: flex; gap: 16px; }
+.appt-num { font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.2; color: var(--olive); width: 18px; flex-shrink: 0; }
+.appt-steps strong { font-weight: 500; }
+.appt-steps p { font-size: 0.9rem; color: var(--text-medium); }
+.bk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.bk-day { display: grid; justify-items: center; padding: 8px 0; border-radius: 8px; line-height: 1.35; font-size: 0.7rem; }
+.bk-day strong { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 500; line-height: 1.1; }
+.bk-times { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.bk-times .bk-chip { padding: 9px 0; text-align: center; }
+.bk-hint { font-size: 0.88rem; color: var(--text-light); }
+.bk-row-single { grid-template-columns: 1fr; }
+.bk-row textarea { font-family: var(--font-sans); font-size: 0.95rem; letter-spacing: 0; padding: 12px 14px; border: 1px solid var(--beige); border-radius: 6px; background: var(--ivory); color: var(--charcoal); width: 100%; resize: vertical; }
+.bk-row textarea:focus { outline: none; border-color: var(--olive); }
+.bk-summary { padding: 14px 16px; border-radius: 8px; background: var(--cream); font-size: 0.92rem; color: var(--text-medium); }
+.bk-summary strong { display: block; font-weight: 600; color: var(--charcoal); }
+.bk-sent h2 { font-family: var(--font-serif); font-size: 2rem; font-weight: 500; line-height: 1.2; }
+.bk-sent p { color: var(--text-medium); }
+@media (max-width: 768px) {
+  .appt { padding: 104px 0 64px; }
+  .appt .bk-intro { display: contents; }
+  .appt .bk-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .appt .bk-card { order: 1; margin-top: 28px; }
+  .appt-steps { order: 2; }
+  .appt .bk-contact { order: 3; }
+}
+@media (max-width: 560px) {
+  .bk-days { grid-template-columns: repeat(4, 1fr); }
+  .bk-times { grid-template-columns: repeat(4, 1fr); }
+  .bk-row input, .bk-row select, .bk-row textarea { font-size: 16px; } /* prevents iOS zoom on focus */
+}
+
+/* booking.barugamedicalcenter.com (src/booking) */
+.footer.bs-footer { padding: 28px 0; }
+.bs-footer .footer-bottom { margin-top: 0; padding-top: 0; border-top: none; }
+.bs-footer a:hover { color: var(--ivory); }
+@media (max-width: 560px) { .bs-main-link { display: none; } }
+
 /* ---------- Support strip ---------- */
 .support-strip { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 40px; padding: 40px 0; margin-bottom: 100px; border-top: 1px solid var(--beige); border-bottom: 1px solid var(--beige); }
 .support-intro p { font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.35; }

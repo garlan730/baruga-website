@@ -184,7 +184,7 @@ function PromoCard({ promo }) {
         {t({ id: `Berlaku sampai ${endLabel}`, en: `Valid until ${endLabel}` })}
         {daysLeft <= 14 && <strong> · {t({ id: `tinggal ${daysLeft} hari`, en: `${daysLeft} days left` })}</strong>}
       </p>
-      <Link to={`/?layanan=${promo.service}&promo=1#contact`} className="btn btn-light promo-cta">
+      <Link to={`/buat-janji?layanan=${promo.service}&promo=1`} className="btn btn-light promo-cta">
         {t({ id: 'Ambil Promo', en: 'Claim Offer' })}
       </Link>
       <p className="promo-terms">
@@ -216,7 +216,7 @@ function Hero() {
             })}
           </p>
           <div className="hero-buttons">
-            <Link to="/#contact" className="btn btn-primary">{t({ id: 'Buat Janji Konsultasi', en: 'Book a Consultation' })}</Link>
+            <Link to="/buat-janji" className="btn btn-primary">{t({ id: 'Buat Janji Konsultasi', en: 'Book a Consultation' })}</Link>
             <Link to="/#treatments" className="btn btn-secondary">{t({ id: 'Lihat Layanan', en: 'Explore Services' })}</Link>
           </div>
           <Link to="/vaksin-umroh" className="hero-notice">
@@ -269,7 +269,7 @@ function Treatments() {
               <ul className="treatment-list">
                 {tr.items.map((it, j) => <li key={j}>{t(it)}</li>)}
               </ul>
-              <Link to={`/?layanan=${tr.service}#contact`} className="btn-link">{t(tr.cta)}</Link>
+              <Link to={`/buat-janji?layanan=${tr.service}`} className="btn-link">{t(tr.cta)}</Link>
             </div>
           </Reveal>
         ))}

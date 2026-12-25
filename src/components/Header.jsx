@@ -61,7 +61,7 @@ export default function Header() {
 
           <div className="header-actions">
             <LangToggle />
-            <Link to="/#contact" className="btn btn-primary btn-sm header-cta">
+            <Link to="/buat-janji" className="btn btn-primary btn-sm header-cta">
               {t({ id: 'Buat Janji', en: 'Book Now' })}
             </Link>
             <button className={`mobile-toggle${open ? ' active' : ''}`} onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
@@ -80,7 +80,7 @@ export default function Header() {
             {t(n.label)}
           </Link>
         ))}
-        <Link to="/#contact" className="btn btn-primary">
+        <Link to="/buat-janji" className="btn btn-primary">
           {t({ id: 'Buat Janji Konsultasi', en: 'Book a Consultation' })}
         </Link>
       </div>

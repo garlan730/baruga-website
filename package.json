@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build:booking": "node scripts/build-booking.mjs",
+    "deploy:booking": "sh scripts/deploy-booking.sh",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -104,5 +104,18 @@ export function jsonLdFor(path) {
       clinicSchema(),
     ]
   }
+  if (path === '/buat-janji') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Buat Janji', item: `${SITE_URL}/buat-janji` },
+        ],
+      },
+      clinicSchema(),
+    ]
+  }
   return [clinicSchema(), faqSchema(HOME_FAQ)]
 }
