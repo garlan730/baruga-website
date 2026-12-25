@@ -25,7 +25,7 @@ const DOCTORS = DOCTOR_GROUPS.flatMap((g) =>
     return { key, fullName: d.name, name: d.name.split(',')[0], shortName: key[0].toUpperCase() + key.slice(1), photo: PHOTOS[`./doctors/${file}`], ...FIELDS[g.service] }
   }),
 )
-const ANY_DOCTOR = { key: 'any', fullName: 'dokter belum dipilih', name: { id: 'Dokter belum dipilih', en: 'Doctor not chosen' }, service: 'kontrol' }
+const ANY_DOCTOR = { key: 'any', fullName: 'dokter belum dipilih', name: { id: 'Belum tahu', en: 'Not sure yet' }, service: 'any' }
 const findDoctor = (key) => (key === ANY_DOCTOR.key ? ANY_DOCTOR : DOCTORS.find((d) => d.key === key))
 
 // The patient's last booking, kept only on this device and only if they agree.
@@ -47,8 +47,18 @@ function storePatient(p) {
   }
 }
 
-const EMPTY = { doctor: '', date: '', time: '', name: '', phone: '' }
+const EMPTY = { doctor: '', date: '', time: '', name: '', phone: '', plan: '' }
 const startWith = (p) => (p ? { ...EMPTY, doctor: p.doctor, name: p.name, phone: p.phone } : EMPTY)
+
+// Calendar entry title, e.g. "Kontrol behel – drg. …". The calendar script keeps 60 characters, so a
+// long visit plan is shortened here, and the doctor's "Sp." title left out; WhatsApp gets the full plan.
+function calendarLabel(plan, fullName) {
+  const doctorName = fullName.split(',')[0]
+  const room = 60 - ` – ${doctorName}`.length
+  const what = plan.length > room ? `${plan.slice(0, room - 1).trim()}…` : plan
+  return `${what || 'Pasien lama'} – ${doctorName}`
+}
+
 const LAST_MONTH = 6 // how many months ahead the calendar goes
 
 // "4 minggu lagi", so patients can check the date against what the doctor told them.
@@ -170,7 +180,7 @@ export default function BookingPage() {
   }, [])
 
   useEffect(() => {
-    document.title = t({ id: 'Jadwal Kontrol Pasien Lama | Baruga Medical Center', en: 'Check-up Booking for Existing Patients | Baruga Medical Center' })
+    document.title = t({ id: 'Buat Janji Pasien Lama | Baruga Medical Center', en: 'Booking for Existing Patients | Baruga Medical Center' })
   }, [t])
 
   // Take the patient to the first unanswered question.
@@ -182,8 +192,8 @@ export default function BookingPage() {
   }, [error])
 
   const firstProblem = (name, phone) => {
-    if (!doctor) return { field: 'doctor', text: { id: 'Pilih dokter Anda dulu.', en: 'Choose your doctor first.' } }
-    if (!form.date) return { field: 'when', text: { id: 'Pilih tanggal kontrol dulu.', en: 'Choose a date first.' } }
+    if (!doctor) return { field: 'doctor', text: { id: 'Pilih dokter dulu.', en: 'Choose a doctor first.' } }
+    if (!form.date) return { field: 'when', text: { id: 'Pilih tanggal dulu.', en: 'Choose a date first.' } }
     if (!isBookable(new Date(`${form.date}T00:00`))) return { field: 'when', text: { id: 'Tanggal ini sudah lewat. Pilih tanggal lain.', en: 'This date has passed. Choose another one.' } }
     if (!slots.includes(form.time)) return { field: 'time', text: { id: 'Pilih jam dulu.', en: 'Choose a time first.' } }
     if (!name) return { field: 'name', text: { id: 'Isi nama pasien dulu.', en: 'Enter the patient’s name.' } }
@@ -195,21 +205,23 @@ export default function BookingPage() {
     e.preventDefault()
     const name = form.name.trim()
     const phone = cleanPhone(form.phone)
+    const plan = form.plan.trim()
     const problem = firstProblem(name, phone)
     if (problem) return setError(problem)
     const url = waLink(
       [
-        t({ id: 'Halo Baruga Medical Center, saya pasien lama dan mau kontrol:', en: 'Hello Baruga Medical Center, I am an existing patient and would like a check-up:' }),
+        t({ id: 'Halo Baruga Medical Center, saya pasien lama dan mau buat janji:', en: 'Hello Baruga Medical Center, I am an existing patient and would like to book a visit:' }),
         '',
         `${t({ id: 'Nama', en: 'Name' })}: ${name}`,
         `${t({ id: 'No. WhatsApp', en: 'WhatsApp' })}: ${phone}`,
         `${t({ id: 'Dokter', en: 'Doctor' })}: ${t(doctor.name)}`,
         `${t({ id: 'Jadwal', en: 'Time' })}: ${longDate(form.date)}, ${showTime(form.time)} WITA`,
+        ...(plan ? [`${t({ id: 'Rencana kunjungan', en: 'Reason for visit' })}: ${plan}`] : []),
       ].join('\n'),
     )
     // Open WhatsApp first, straight from the click, so popup blockers allow it.
     window.open(url, '_blank', 'noopener')
-    saveToCalendar({ service: doctor.service, serviceLabel: `Kontrol – ${doctor.fullName}`, name, phone, date: form.date, time: form.time, promo: '' })
+    saveToCalendar({ service: doctor.service, serviceLabel: calendarLabel(plan, doctor.fullName), name, phone, date: form.date, time: form.time, promo: '' })
     if (saved || remember) storePatient({ name, phone, doctor: form.doctor })
     window.history.pushState(null, '')
     setSentUrl(url)
@@ -227,6 +239,7 @@ export default function BookingPage() {
     <dl>
       <div><dt>{t({ id: 'Dokter', en: 'Doctor' })}</dt><dd>{doctor && t(doctor.name)}</dd></div>
       <div><dt>{t({ id: 'Jadwal', en: 'Time' })}</dt><dd>{form.date && longDate(form.date)}, {showTime(form.time)} WITA</dd></div>
+      {form.plan.trim() && <div><dt>{t({ id: 'Rencana', en: 'Reason' })}</dt><dd>{form.plan.trim()}</dd></div>}
     </dl>
   )
   const header = (
@@ -247,7 +260,7 @@ export default function BookingPage() {
           <p className="hint">{t({ id: 'Jadwal berlaku setelah kami membalas.', en: 'Your time is set once we reply.' })}</p>
           {summary}
           <a className="primary" href={sentUrl} target="_blank" rel="noreferrer"><WhatsAppIcon size={20} /> {t({ id: 'Buka WhatsApp lagi', en: 'Open WhatsApp again' })}</a>
-          <button type="button" className="link" onClick={() => window.history.back()}>{t({ id: 'Buat jadwal lain', en: 'Book another check-up' })}</button>
+          <button type="button" className="link" onClick={() => window.history.back()}>{t({ id: 'Buat janji lain', en: 'Book another visit' })}</button>
         </main>
       </div>
     )
@@ -257,7 +270,7 @@ export default function BookingPage() {
     <div className="page">
       {header}
       <main>
-        <h1>{saved ? t({ id: `Halo lagi, ${saved.name}.`, en: `Hello again, ${saved.name}.` }) : t({ id: 'Buat jadwal kontrol.', en: 'Book your check-up.' })}</h1>
+        <h1>{saved ? t({ id: `Halo lagi, ${saved.name}.`, en: `Hello again, ${saved.name}.` }) : t({ id: 'Buat janji.', en: 'Book a visit.' })}</h1>
         <p className="hint">
           {saved
             ? t({ id: 'Pilih tanggal dan jam, lalu kirim.', en: 'Choose a date and time, then send.' })
@@ -266,7 +279,7 @@ export default function BookingPage() {
 
         <form onSubmit={submit} noValidate>
           <section id="doctor" tabIndex={-1} aria-labelledby="doctor-title">
-            <h2 id="doctor-title">{t({ id: 'Dokter Anda', en: 'Your doctor' })}</h2>
+            <h2 id="doctor-title">{t({ id: 'Pilih dokter', en: 'Choose a doctor' })}</h2>
             {errorText('doctor')}
             {showDoctors ? (
               <>
@@ -279,7 +292,7 @@ export default function BookingPage() {
                     </button>
                   ))}
                   <button type="button" className="option" style={{ gridColumn: `span ${3 - (DOCTORS.length % 3)}` }} aria-pressed={form.doctor === ANY_DOCTOR.key} onClick={() => set({ doctor: ANY_DOCTOR.key })}>
-                    {t({ id: 'Saya tidak ingat dokternya', en: 'I don’t remember my doctor' })}
+                    {t({ id: 'Saya tidak ingat dokternya\u00a0/ Belum tahu', en: 'I don’t remember my doctor\u00a0/ Not sure yet' })}
                   </button>
                 </div>
               </>
@@ -293,7 +306,7 @@ export default function BookingPage() {
           </section>
 
           <section id="when" tabIndex={-1} aria-labelledby="when-title">
-            <h2 id="when-title">{t({ id: 'Kapan waktunya kontrol?', en: 'When is your check-up due?' })}</h2>
+            <h2 id="when-title">{t({ id: 'Mau datang kapan?', en: 'When would you like to come?' })}</h2>
             {errorText('when')}
             <DateField date={form.date} longDate={longDate} locale={locale} t={t} onPick={(iso) => set({ date: iso, time: slotsFor(iso).includes(form.time) ? form.time : '' })} />
           </section>
@@ -317,6 +330,8 @@ export default function BookingPage() {
             <label htmlFor="phone">{t({ id: 'Nomor WhatsApp', en: 'WhatsApp number' })}</label>
             <input type="tel" inputMode="tel" placeholder="08xx" autoComplete="tel" {...inputProps('phone')} />
             {errorText('phone')}
+            <label htmlFor="plan">{t({ id: 'Rencana kunjungan', en: 'Reason for visit' })}</label>
+            <input maxLength={100} autoComplete="off" placeholder={t({ id: 'Kontrol, konsultasi, scaling…', en: 'Check-up, consultation…' })} {...inputProps('plan')} />
             {saved ? (
               <button type="button" className="link" onClick={() => { storePatient(null); restart() }}>
                 {t({ id: `Bukan ${saved.name}? Hapus data ini`, en: `Not ${saved.name}? Remove these details` })}
@@ -334,7 +349,7 @@ export default function BookingPage() {
         </form>
 
         <div className="links">
-          <a href={waLink(t({ id: 'Halo Baruga Medical Center, saya mau mengubah atau membatalkan jadwal kontrol.\nNama:\nJadwal sekarang:\nJadwal baru:', en: 'Hello Baruga Medical Center, I would like to change or cancel my check-up.\nName:\nCurrent time:\nNew time:' }))} target="_blank" rel="noreferrer">
+          <a href={waLink(t({ id: 'Halo Baruga Medical Center, saya mau mengubah atau membatalkan janji saya.\nNama:\nJadwal sekarang:\nJadwal baru:', en: 'Hello Baruga Medical Center, I would like to change or cancel my appointment.\nName:\nCurrent time:\nNew time:' }))} target="_blank" rel="noreferrer">
             {t({ id: 'Ubah atau batalkan jadwal', en: 'Change or cancel a booking' })}
           </a>
           <a href={NEW_PATIENT_URL}>{t({ id: 'Pasien baru? Buat janji di sini', en: 'New patient? Book here' })}</a>

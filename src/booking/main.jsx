@@ -1,4 +1,4 @@
-// booking.barugamedicalcenter.com: check-up booking for existing patients.
+// booking.barugamedicalcenter.com: booking for existing patients.
 // Built by scripts/build-booking.mjs and published with `npm run deploy:booking`.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
