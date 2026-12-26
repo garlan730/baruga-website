@@ -30,7 +30,9 @@ main { padding: 28px 16px calc(40px + env(safe-area-inset-bottom)); }
 h1 { font: 600 2.05rem/1.12 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.01em; }
 .card { margin-top: 22px; padding: 20px 18px 18px; background: #fff; border: 1.5px solid var(--beige); border-radius: 16px; }
 .card small { display: block; font-size: 0.87rem; color: var(--soft); }
-.bank { font-size: 1.13rem; font-weight: 600; }
+.bank { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bank strong { font-size: 1.13rem; font-weight: 600; }
+.bank img { flex: none; height: 32px; width: auto; }
 /* The gaps are only visual: selecting the number by hand copies it without spaces. */
 #number { margin: 14px 0 2px; font: 700 clamp(1.55rem, 8.2vw, 2.15rem)/1.2 Manrope, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-user-select: all; user-select: all; }
 #number span + span { margin-left: 0.32em; }
@@ -52,8 +54,10 @@ h1 { font: 600 2.05rem/1.12 'Cormorant Garamond', Georgia, serif; letter-spacing
   <main>
     <h1 data-id="Transfer pembayaran" data-en="Pay by bank transfer"></h1>
     <div class="card">
-      <small>Bank</small>
-      <p class="bank">Bank Mandiri</p>
+      <div class="bank">
+        <p><small>Bank</small><strong>Bank Mandiri</strong></p>
+        <img src="bank-mandiri.svg" alt="" width="110" height="32">
+      </div>
       <p id="number"></p>
       <button type="button" id="copy"></button>
       <div class="name">
