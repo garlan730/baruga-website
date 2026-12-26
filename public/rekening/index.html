@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- barugamedicalcenter.com/rekening/: patients scan the QR sign at the clinic and copy the account number.
+     If the clinic's account changes, change it here only: the printed QR points to this page, not to the number. -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomor Rekening | Baruga Medical Center</title>
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#4f5706">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;600&family=Manrope:wght@700&display=swap" rel="stylesheet">
+<style>
+:root { --ivory: #faf7f2; --beige: #e8dfd3; --ink: #1c1a17; --soft: #6b665e; --olive: #6b7508; --olive-dark: #4f5706; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--ivory); color: var(--ink); font: 400 1rem/1.5 Inter, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; }
+.page { max-width: 480px; margin: 0 auto; }
+header { display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 0 16px; border-bottom: 1px solid var(--beige); }
+header img { display: block; height: 32px; width: auto; }
+#lang { min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--olive-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+main { padding: 28px 16px calc(40px + env(safe-area-inset-bottom)); }
+h1 { font: 600 2.05rem/1.12 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.01em; }
+.card { margin-top: 22px; padding: 20px 18px 18px; background: #fff; border: 1.5px solid var(--beige); border-radius: 16px; }
+.card small { display: block; font-size: 0.87rem; color: var(--soft); }
+.bank { font-size: 1.13rem; font-weight: 600; }
+/* The gaps are only visual: selecting the number by hand copies it without spaces. */
+#number { margin: 14px 0 2px; font: 700 clamp(1.55rem, 8.2vw, 2.15rem)/1.2 Manrope, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-user-select: all; user-select: all; }
+#number span + span { margin-left: 0.32em; }
+#copy { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; margin: 16px 0 18px; padding: 0 12px; background: var(--olive-dark); border: 0; border-radius: 12px; color: #fff; font: 700 1.1rem Manrope, sans-serif; }
+#copy.done { background: #fff; color: var(--olive-dark); box-shadow: inset 0 0 0 2px var(--olive-dark); }
+#copy svg { flex: none; }
+.name { padding-top: 14px; border-top: 1px solid var(--beige); }
+.name strong { font-size: 1.06rem; font-weight: 600; }
+#next { margin-top: 18px; text-wrap: pretty; }
+.soft { margin-top: 8px; color: var(--soft); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a href="/"><img src="/img/logo.png" alt="Baruga Medical Center" width="90" height="32"></a>
+    <button type="button" id="lang"></button>
+  </header>
+  <main>
+    <h1 data-id="Transfer pembayaran" data-en="Pay by bank transfer"></h1>
+    <div class="card">
+      <small>Bank</small>
+      <p class="bank">Bank Mandiri</p>
+      <p id="number"></p>
+      <button type="button" id="copy"></button>
+      <div class="name">
+        <small data-id="Nama penerima" data-en="Account name"></small>
+        <strong>ANDI GARLAN RAHMAT N</strong>
+      </div>
+    </div>
+    <p id="next" role="status"></p>
+    <p class="soft" data-id="Sebelum mengirim, pastikan nama penerima di aplikasi bank Anda sama dengan nama di atas." data-en="Before you send, check that your banking app shows the same account name as above."></p>
+  </main>
+</div>
+<script>
+const NUMBER = '1740010421030'
+const TEXT = {
+  copy: { id: 'Salin nomor rekening', en: 'Copy account number' },
+  copied: { id: 'Nomor tersalin', en: 'Number copied' },
+  next: { id: 'Sekarang buka aplikasi bank Anda, lalu tempel nomornya.', en: 'Now open your banking app and paste the number.' },
+  failed: { id: 'HP ini tidak mengizinkan salin otomatis. Tekan lama nomornya, lalu pilih Salin.', en: 'This phone doesn’t allow automatic copying. Press and hold the number, then choose Copy.' },
+}
+const ICON = {
+  copy: '<path d="M9 9V6a2.5 2.5 0 0 1 2.5-2.5h6A2.5 2.5 0 0 1 20 6v6a2.5 2.5 0 0 1-2.5 2.5H15M6.5 9h6A2.5 2.5 0 0 1 15 11.5v6a2.5 2.5 0 0 1-2.5 2.5h-6A2.5 2.5 0 0 1 4 17.5v-6A2.5 2.5 0 0 1 6.5 9Z"/>',
+  copied: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+}
+const $ = (id) => document.getElementById(id)
+let lang = 'id'
+try { lang = localStorage.getItem('bmc-lang') === 'en' ? 'en' : 'id' } catch { /* storage off */ }
+let state = 'copy' // copy | copied | failed
+
+$('number').innerHTML = NUMBER.match(/\d{4}(?=\d{4})|\d+/g).map((g) => `<span>${g}</span>`).join('')
+$('number').setAttribute('aria-label', NUMBER.split('').join(' '))
+
+function show() {
+  document.documentElement.lang = lang
+  document.querySelectorAll('[data-id]').forEach((el) => { el.textContent = el.dataset[lang] })
+  $('lang').textContent = lang === 'id' ? 'English' : 'Bahasa Indonesia'
+  const label = state === 'copied' ? 'copied' : 'copy'
+  $('copy').className = state === 'copied' ? 'done' : ''
+  $('copy').innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[label]}</svg>${TEXT[label][lang]}`
+  $('next').textContent = state === 'copied' ? TEXT.next[lang] : state === 'failed' ? TEXT.failed[lang] : ''
+}
+
+// Some in-app browsers (opened from a scanner or chat app) block the modern way, so there is an older one behind it.
+function copyOldWay() {
+  const box = document.createElement('textarea')
+  box.value = NUMBER
+  box.readOnly = true
+  box.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'
+  document.body.append(box)
+  box.select()
+  box.setSelectionRange(0, NUMBER.length)
+  let ok = false
+  try { ok = document.execCommand('copy') } catch { /* not supported */ }
+  box.remove()
+  return ok
+}
+$('copy').onclick = async () => {
+  let ok = false
+  try {
+    await navigator.clipboard.writeText(NUMBER)
+    ok = true
+  } catch {
+    ok = copyOldWay()
+  }
+  state = ok ? 'copied' : 'failed'
+  show()
+  $('copy').focus({ preventScroll: true })
+}
+$('lang').onclick = () => {
+  lang = lang === 'id' ? 'en' : 'id'
+  try { localStorage.setItem('bmc-lang', lang) } catch { /* storage off */ }
+  show()
+}
+show()
+</script>
+</body>
+</html>
